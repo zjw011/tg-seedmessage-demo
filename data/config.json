@@ -1,0 +1,52 @@
+{
+  "auto_reply_message": "您好，我现在忙，稍后回复您！",
+  "interval_minutes": 3,
+  "proxy": {
+    "enabled": true,
+    "type": "http",
+    "host": "127.0.0.1",
+    "port": 7897,
+    "username": "",
+    "password": ""
+  },
+  "message_groups": [
+    {
+      "id": "1",
+      "name": "默认消息组",
+      "messages": [
+        {
+          "type": "text",
+          "content": "这是默认文本消息"
+        },
+        {
+          "type": "audio",
+          "content": "ark_vlm_video_input.mp4"
+        }
+      ],
+      "order": 1
+    },
+    {
+      "id": "2",
+      "name": "消息组2",
+      "order": 2,
+      "messages": [
+        {
+          "type": "text",
+          "content": "这是消息组2"
+        },
+        {
+          "type": "audio",
+          "content": "podcast_final.mp3"
+        }
+      ]
+    }
+  ],
+  "media_files": {
+    "audio": [
+      "ark_vlm_video_input.mp4",
+      "podcast_final.mp3"
+    ],
+    "video": [],
+    "text": []
+  }
+}

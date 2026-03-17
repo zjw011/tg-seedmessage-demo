@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram 私信自动回复 - 管理后台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-text: #94a3b8;
+            --sidebar-active: #38bdf8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #334155;
+            --text-muted: #64748b;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warn: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--sidebar);
+            color: var(--sidebar-text);
+            flex-shrink: 0;
+        }
+        .sidebar-brand {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-brand i { font-size: 1.5rem; color: var(--sidebar-active); }
+        .sidebar-brand span { font-weight: 700; font-size: 1rem; color: #fff; }
+        .sidebar-nav {
+            padding: 16px 0;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .sidebar-nav a:hover { background: var(--sidebar-hover); color: #fff; }
+        .sidebar-nav a.active { background: rgba(56,189,248,0.15); color: var(--sidebar-active); border-left: 3px solid var(--sidebar-active); }
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+        }
+        .page-header {
+            margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 1.5rem; font-weight: 600; color: var(--text); }
+        .page-header p { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+        .section {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .section-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { color: var(--primary); font-size: 1.1rem; }
+        .section-body { padding: 20px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--border); color: var(--text); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-weight: 600; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-on { background: #dcfce7; color: #166534; }
+        .badge-off { background: #fef2f2; color: #991b1b; }
+        .badge-online { background: #dbeafe; color: #1d4ed8; }
+        .form-row { margin-bottom: 16px; }
+        .form-row:last-child { margin-bottom: 0; }
+        .form-row label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .form-row input, .form-row select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(14,165,233,0.2);
+        }
+        .form-row small { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: block; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem; }
+        .empty i { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
+        .group-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .group-card:last-child { margin-bottom: 0; }
+        .group-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .group-head h4 { font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+        .group-head .ord { background: var(--primary); color: #fff; padding: 2px 10px; border-radius: 6px; font-size: 0.85rem; }
+        .group-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .msg-list { background: #fff; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; overflow: hidden; }
+        .msg-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .msg-item:last-child { border-bottom: none; }
+        .msg-item .type { display: flex; align-items: center; gap: 10px; }
+        .msg-item .type i { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .msg-item .type.text i { background: #dbeafe; color: #1d4ed8; }
+        .msg-item .type.audio i { background: #fce7f3; color: #be185d; }
+        .msg-item .type.video i { background: #d1fae5; color: #047857; }
+        .msg-item .content { color: var(--text-muted); font-size: 0.85rem; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .add-msg-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+        .add-msg-form .form-row { margin-bottom: 0; flex: 1; min-width: 120px; }
+        .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .media-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .media-item .icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .media-item .icon.audio { background: #fce7f3; color: #be185d; }
+        .media-item .icon.video { background: #d1fae5; color: #047857; }
+        .media-item .icon.text { background: #dbeafe; color: #1d4ed8; }
+        .media-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .proxy-box { background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 16px; margin-top: 16px; }
+        .proxy-box label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .proxy-box input[type="checkbox"] { width: auto; }
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; min-height: auto; }
+            body { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fab fa-telegram"></i>
+            <span>TG 自动回复</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#accounts" class="active"><i class="fas fa-users"></i> 账号管理</a>
+            <a href="#groups"><i class="fas fa-layer-group"></i> 消息组</a>
+            <a href="#media"><i class="fas fa-folder-open"></i> 媒体库</a>
+            <a href="#settings"><i class="fas fa-cog"></i> 系统设置</a>
+        </nav>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <h1>管理后台</h1>
+            <p>私信自动回复：收到私聊后按顺序发送消息组，仅处理私聊，不回复群消息</p>
+        </div>
+
+        <!-- 账号管理 -->
+        <section class="section" id="accounts">
+            <div class="section-header">
+                <div class="section-title"><i class="fas fa-users"></i> 账号管理</div>
+                <a href="{{ url_for('add_account') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 添加账号</a>
+            </div>
+            <div class="section-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>账号</th>
+                            <th>手机号</th>
+                            <th>用户</th>
+                            <th>自动回复</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account_id, account in accounts.items() %}
+                        <tr>
+                            <td><strong>{{ account.name }}</strong></td>
+                            <td>{{ account.phone }}</td>
+                            <td>{{ account.user or '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('toggle_auto_reply', account_id=account_id) }}" class="badge {{ 'badge-on' if account.get('auto_reply_enabled') else 'badge-off' }}" style="text-decoration:none;">
+                                    {{ '已开启' if account.get('auto_reply_enabled') else '关闭' }}
+                                </a>
+                            </td>
+                            <td><span class="badge badge-online">在线</span></td>
+                            <td>
+                                <a href="{{ url_for('delete_account', account_id=account_id) }}" class="btn btn-danger btn-sm" onclick="return confirm('确定删除？')"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="empty"><i class="fas fa-inbox"></i><br>暂无账号，请先添加</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 消息组 -->
+        <section class="section" id="groups">
+            <div class="section-header">
+                <div class="section-title"><i class="fas fa-layer-group"></i> 消息组（按 1→2→3 顺序发送）</div>
+                <form action="{{ url_for('add_message_group') }}" method="post" style="display:flex;gap:10px;">
+                    <input type="text" name="group_name" required placeholder="新消息组名称" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:160px;">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 添加</button>
+                </form>
+            </div>
+            <div class="section-body">
+                {% for group in (sorted_groups or config.message_groups) %}
+                <div class="group-card">
+                    <div class="group-head">
+                        <h4><span class="ord">{{ loop.index }}</span> {{ group.name }}</h4>
+                        <div class="group-actions">
+                            <a href="{{ url_for('message_group_move', group_id=group.id, direction='up') }}" class="btn btn-secondary btn-sm" title="上移"><i class="fas fa-arrow-up"></i></a>
+                            <a href="{{ url_for('message_group_move', group_id=group.id, direction='down') }}" class="btn btn-secondary btn-sm" title="下移"><i class="fas fa-arrow-down"></i></a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="editGroup('{{ group.id }}',{{ group.name|tojson }})"><i class="fas fa-edit"></i></button>
+                            <a href="{{ url_for('delete_message_group', group_id=group.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('删除该消息组？')"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </div>
+                    <div class="msg-list">
+                        {% for message in group.messages %}
+                        <div class="msg-item">
+                            <div class="type {{ message.type }}">
+                                <i class="fas {% if message.type=='text' %}fa-file-alt{% elif message.type=='audio' %}fa-music{% else %}fa-video{% endif %}"></i>
+                                <span>{% if message.type=='text' %}文本{% elif message.type=='audio' %}音频{% else %}视频{% endif %}</span>
+                            </div>
+                            <span class="content">{{ message.content[:60] }}{% if message.content|length>60 %}...{% endif %}</span>
+                            <a href="{{ url_for('delete_message', group_id=group.id, message_index=loop.index0) }}" class="btn btn-danger btn-sm" onclick="return confirm('删除该条？')"><i class="fas fa-times"></i></a>
+                        </div>
+                        {% else %}
+                        <div class="msg-item" style="color:var(--text-muted);">暂无消息</div>
+                        {% endfor %}
+                    </div>
+                    <form action="{{ url_for('add_message', group_id=group.id) }}" method="post" class="add-msg-form">
+                        <div class="form-row" style="flex:0 0 90px;">
+                            <select name="message_type" id="mtype-{{ group.id }}" onchange="updateMediaPicker('{{ group.id }}')">
+                                <option value="text">文本</option>
+                                <option value="audio">音频</option>
+                                <option value="video">视频</option>
+                            </select>
+                        </div>
+                        <div class="form-row" style="flex:1;min-width:180px;display:flex;gap:8px;">
+                            <input type="text" name="content" id="content-{{ group.id }}" required placeholder="文本直接输入，音视频可点右侧选择"
+                                   style="flex:1;min-width:0;">
+                            <span id="picker-wrap-{{ group.id }}" style="display:none;flex-shrink:0;">
+                                <select id="media-picker-{{ group.id }}" onchange="pickMedia('{{ group.id }}')" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;min-width:160px;font-size:0.9rem;">
+                                    <option value="">从媒体库选择</option>
+                                    <optgroup label="音频" id="pick-audio-{{ group.id }}">
+                                        {% for f in config.media_files.get('audio', []) %}
+                                        <option value="{{ f }}">{{ f }}</option>
+                                        {% endfor %}
+                                    </optgroup>
+                                    <optgroup label="视频" id="pick-video-{{ group.id }}">
+                                        {% for f in config.media_files.get('video', []) %}
+                                        <option value="{{ f }}">{{ f }}</option>
+                                        {% endfor %}
+                                    </optgroup>
+                                </select>
+                            </span>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-plus"></i> 添加</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="empty"><i class="fas fa-comments"></i><br>暂无消息组</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 媒体库 -->
+        <section class="section" id="media">
+            <div class="section-header">
+                <div class="section-title"><i class="fas fa-folder-open"></i> 媒体库</div>
+            </div>
+            <div class="section-body">
+                <form action="{{ url_for('upload_media') }}" method="post" enctype="multipart/form-data" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px;">
+                    <div class="form-row" style="flex:0 0 120px;">
+                        <select name="media_type">
+                            <option value="audio">音频</option>
+                            <option value="video">视频</option>
+                            <option value="text">文本</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="flex:0 0 200px;">
+                        <input type="file" name="file" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-upload"></i> 上传</button>
+                </form>
+                {% for media_type, files in config.media_files.items() %}
+                <h4 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;">{{ media_type }}</h4>
+                <div class="media-grid" style="margin-bottom:20px;">
+                    {% for file in files %}
+                    <div class="media-item">
+                        <div class="icon {{ media_type }}"><i class="fas {% if media_type=='audio' %}fa-music{% elif media_type=='video' %}fa-video{% else %}fa-file-alt{% endif %}"></i></div>
+                        <span class="name">{{ file }}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="copyMediaName({{ file|tojson }})" title="复制文件名"><i class="fas fa-copy"></i></button>
+                        <a href="{{ url_for('delete_media', media_type=media_type, filename=file) }}" class="btn btn-danger btn-sm" onclick="return confirm('删除？')"><i class="fas fa-times"></i></a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- 系统设置 -->
+        <section class="section" id="settings">
+            <div class="section-header">
+                <div class="section-title"><i class="fas fa-cog"></i> 系统设置</div>
+            </div>
+            <div class="section-body">
+                <form action="{{ url_for('update_config') }}" method="post">
+                    <div class="form-row">
+                        <label>消息组发送间隔（分钟）</label>
+                        <input type="number" name="interval_minutes" value="{{ config.interval_minutes or 20 }}" min="1">
+                        <small>私信后发消息组1，隔 N 分钟发消息组2，再隔 N 分钟发消息组3</small>
+                    </div>
+                    <div class="proxy-box">
+                        <label><input type="checkbox" name="proxy_enabled" {% if config.proxy and config.proxy.enabled %}checked{% endif %}> 启用代理</label>
+                        <div class="form-grid" style="margin-top:12px;">
+                            <div class="form-row">
+                                <label>类型</label>
+                                <select name="proxy_type">
+                                    <option value="socks5" {% if config.proxy and config.proxy.type=='socks5' %}selected{% endif %}>socks5</option>
+                                    <option value="http" {% if config.proxy and config.proxy.type=='http' %}selected{% endif %}>http</option>
+                                </select>
+                            </div>
+                            <div class="form-row"><label>地址</label><input type="text" name="proxy_host" value="{{ config.proxy.host if config.proxy else '' }}" placeholder="127.0.0.1"></div>
+                            <div class="form-row"><label>端口</label><input type="number" name="proxy_port" value="{{ config.proxy.port if config.proxy else 0 }}" placeholder="7897"></div>
+                            <div class="form-row"><label>用户名</label><input type="text" name="proxy_username" value="{{ config.proxy.username if config.proxy else '' }}"></div>
+                            <div class="form-row"><label>密码</label><input type="password" name="proxy_password" value="{{ config.proxy.password if config.proxy else '' }}"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:12px;align-items:center;">
+                        <button type="submit" class="btn btn-primary">保存设置</button>
+                        <button type="button" class="btn btn-secondary" onclick="testTg()"><i class="fas fa-plug"></i> 测试 Telegram 连通性</button>
+                        <span id="tg-result" style="font-size:0.9rem;color:var(--text-muted);"></span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script>
+        function updateMediaPicker(gid) {
+            var mt = document.getElementById('mtype-' + gid);
+            var wrap = document.getElementById('picker-wrap-' + gid);
+            var type = mt ? mt.value : '';
+            wrap.style.display = (type === 'audio' || type === 'video') ? 'inline-block' : 'none';
+            var inp = document.getElementById('content-' + gid);
+            if (inp && type === 'text') inp.placeholder = '输入文本内容';
+            else if (inp) inp.placeholder = '选文件或输入文件名';
+        }
+        function pickMedia(gid) {
+            var sel = document.getElementById('media-picker-' + gid);
+            var inp = document.getElementById('content-' + gid);
+            if (sel && inp && sel.value) { inp.value = sel.value; sel.value = ''; }
+        }
+        function copyMediaName(name) {
+            function showToast() {
+                var toast = document.createElement('div');
+                toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;font-size:0.9rem;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+                toast.textContent = '已复制: ' + name;
+                document.body.appendChild(toast);
+                setTimeout(function(){ toast.remove(); }, 1500);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(name).then(showToast).catch(fallback);
+            } else {
+                fallback();
+            }
+            function fallback() {
+                var ta = document.createElement('textarea');
+                ta.value = name;
+                ta.style.cssText = 'position:fixed;left:-9999px;';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast();
+                } catch (e) {
+                    alert('复制失败: ' + e.message);
+                }
+                ta.remove();
+            }
+        }
+        function editGroup(id, name) {
+            var n = prompt('新名称', name);
+            if (n && n.trim()) {
+                var f = document.createElement('form');
+                f.method = 'POST'; f.action = '/edit_message_group/' + id;
+                var i = document.createElement('input');
+                i.type = 'hidden'; i.name = 'group_name'; i.value = n.trim();
+                f.appendChild(i); document.body.appendChild(f); f.submit();
+            }
+        }
+        function testTg() {
+            var el = document.getElementById('tg-result');
+            el.textContent = '测试中...';
+            fetch('/test_telegram').then(r=>r.json()).then(d=>{
+                el.textContent = d.ok ? '✅ ' + d.message : '❌ ' + (d.message || '失败');
+            }).catch(e=>{ el.textContent = '❌ 请求失败'; });
+        }
+        document.querySelectorAll('[id^="mtype-"]').forEach(function(el){
+            var gid = el.id.replace('mtype-','');
+            if (gid) updateMediaPicker(gid);
+        });
+        document.querySelectorAll('.sidebar-nav a').forEach(a=>{
+            a.addEventListener('click', function(e){
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扫码登录</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        
+        .header-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2.5rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+        
+        .qr-container {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .qr-code {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qr-code img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        .qr-placeholder {
+            color: #a0aec0;
+            font-size: 4rem;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+            border: 1px solid #90cdf4;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: #2b6cb0;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .instructions ol {
+            color: #4a5568;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: #f7fafc;
+            border-radius: 50px;
+            margin-bottom: 20px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #48bb78;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .status-text {
+            color: #4a5568;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+            text-decoration: none;
+        }
+        
+        .btn-secondary:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+        
+        .refresh-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-icon">
+            <i class="fas fa-qrcode"></i>
+        </div>
+        
+        <h1>扫码登录</h1>
+        <p class="subtitle">使用Telegram应用扫描二维码快速登录</p>
+        
+        <div class="qr-container">
+            <button type="button" class="refresh-btn" onclick="location.reload()" title="刷新二维码">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            
+            <div class="qr-code">
+                {% if qr_code %}
+                <img src="data:image/png;base64,{{ qr_code }}" alt="Telegram登录二维码">
+                {% else %}
+                <div class="loading-overlay">
+                    <div class="spinner"></div>
+                    <span class="loading-text">正在生成二维码...</span>
+                </div>
+                <i class="fas fa-qrcode qr-placeholder"></i>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span class="status-text" id="status-text">等待扫码中...</span>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-mobile-alt"></i> 扫码步骤</h3>
+            <ol>
+                <li>在手机上打开Telegram应用</li>
+                <li>点击右下角的"设置"</li>
+                <li>选择"设备"或"已登录设备"</li>
+                <li>点击"扫描二维码"</li>
+                <li>对准上方的二维码进行扫描</li>
+            </ol>
+        </div>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回首页
+        </a>
+    </div>
+    
+    <script>
+        // 检查登录状态的函数
+        {% if qr_code and session_id %}
+        function checkLoginStatus() {
+            fetch('/check_qr_login/{{ session_id }}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // 登录成功，跳转到首页
+                        window.location.href = '{{ url_for("index") }}';
+                    } else if (data.status === 'qr_needed') {
+                        // 二维码已过期，更新二维码
+                        document.querySelector('.qr-code img').src = 'data:image/png;base64,' + data.qr_code;
+                        document.getElementById('status-text').textContent = '二维码已更新，请重新扫描';
+                    } else if (data.status === 'error') {
+                        // 错误处理
+                        document.getElementById('status-text').textContent = '登录失败: ' + data.message;
+                        clearInterval(loginCheckInterval);
+                    }
+                })
+                .catch(error => {
+                    console.error('检查登录状态失败:', error);
+                });
+        }
+        
+        // 每3秒检查一次登录状态
+        const loginCheckInterval = setInterval(checkLoginStatus, 3000);
+        
+        // 二维码过期提醒
+        setTimeout(function() {
+            if (confirm('二维码可能已过期，是否刷新页面？')) {
+                location.reload();
+            }
+        }, 120000); // 2分钟后提示
+        {% endif %}
+    </script>
+</body>
+</html>

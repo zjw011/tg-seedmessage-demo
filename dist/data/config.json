@@ -1,0 +1,42 @@
+{
+  "interval_minutes": 2,
+  "proxy": {
+    "enabled": true,
+    "type": "http",
+    "host": "127.0.0.1",
+    "port": 7897,
+    "username": "",
+    "password": ""
+  },
+  "message_groups": [
+    {
+      "id": "1",
+      "name": "消息组1",
+      "order": 1,
+      "messages": [
+        {
+          "type": "text",
+          "content": "你好，欢迎私信"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "消息组2",
+      "order": 2,
+      "messages": [
+        {
+          "type": "audio",
+          "content": "ark_vlm_video_input.mp4"
+        }
+      ]
+    }
+  ],
+  "media_files": {
+    "audio": [
+      "ark_vlm_video_input.mp4"
+    ],
+    "video": [],
+    "text": []
+  }
+}
